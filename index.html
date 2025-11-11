@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pulsedash Shop</title>
+  <style>
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Arial,sans-serif;
+      background:linear-gradient(180deg,#0b0f19,#111827);
+      color:#fff;
+      min-height:100vh;
+    }
+    aside{
+      position:fixed;
+      left:0;top:0;bottom:0;width:220px;
+      background:#101522;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      border-right:3px solid rgba(255,255,255,0.03);
+    }
+    aside h2{
+      margin:0;color:#facc15;text-align:center;
+      text-shadow:0 0 8px rgba(0,0,0,0.4);font-weight:800;
+    }
+    .navlink{
+      display:flex;align-items:center;gap:10px;
+      padding:10px;border-radius:8px;
+      background:rgba(0,0,0,0.06);
+      cursor:pointer;
+      transition: transform .2s;
+    }
+    .navlink:hover{transform:translateX(4px);}
+    #cart{
+      position:fixed;top:18px;right:18px;
+      background:linear-gradient(180deg,#00bfff,#facc15);
+      color:#012;padding:8px 12px;border-radius:10px;
+      font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,0.4);
+    }
+    .main{margin-left:260px;padding:24px}
+    h1{font-size:28px;margin:6px 0 0;text-align:center;color:#facc15;text-shadow:0 0 10px rgba(0,0,0,0.35)}
+    .sub{color:#9aa4b2;text-align:center;margin-bottom:14px}
+    .section{display:none}
+    .section.active{display:block}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .product{
+      background:#101522;padding:14px;border-radius:12px;
+      border:4px solid rgba(0,0,0,0.25);
+      box-shadow:inset 0 -4px 0 rgba(0,0,0,0.3),0 8px 30px rgba(0,0,0,0.6);
+      transition:transform .18s,box-shadow .18s;
+      position:relative;
+    }
+    .product:hover{
+      transform:translateY(-6px) scale(1.02);
+      box-shadow:0 18px 50px rgba(0,0,0,0.7);
+    }
+    .product h3{margin:6px 0;color:#00bfff}
+    .product .desc{
+      font-size:14px;color:#facc15;margin-bottom:6px;
+      opacity:0;transition:opacity .3s;
+    }
+    .product:hover .desc{opacity:1;}
+    .price{color:#facc15;font-weight:800;margin-top:6px}
+    .addBtn{
+      margin-top:8px;background:linear-gradient(180deg,#00bfff,#0a7ad6);
+      color:white;padding:8px 10px;border-radius:8px;
+      border:none;cursor:pointer;font-weight:700;
+      transition: transform .2s;
+    }
+    .addBtn:hover{transform:translateY(-3px);}
+    .removeBtn{
+      background:#ff4c4c;color:white;font-weight:700;
+      padding:4px 8px;border:none;border-radius:2px;
+      font-family:monospace;cursor:pointer;
+      transition: all .2s;
+    }
+    .removeBtn:hover{
+      background:#ff1a1a;transform:scale(1.1);
+    }
+    .fade-out{
+      animation:fadeOut .4s forwards;
+    }
+    @keyframes fadeOut{
+      from{opacity:1;height:auto;margin-bottom:8px;}
+      to{opacity:0;height:0;margin-bottom:0;}
+    }
+    .cart-card{
+      background:#101522;padding:16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.5)
+    }
+    #cartList{list-style:none;padding:0;margin:0 0 12px 0}
+    #cartList li{
+      padding:8px 10px;background:rgba(255,255,255,0.02);
+      border-radius:8px;margin-bottom:8px;
+      display:flex;justify-content:space-between;align-items:center;
+      transition:all .3s;
+    }
+    .order-box{
+      max-width:760px;margin:16px auto;padding:18px;
+      border-radius:12px;background:linear-gradient(180deg,#101522,rgba(255,255,255,0.02));
+      border:6px solid rgba(0,0,0,0.4);box-shadow:0 18px 40px rgba(0,0,0,0.6)
+    }
+    .order-box h3{margin:0 0 8px;color:#facc15}
+    .order-note{
+      background:#0b0f19;padding:12px;border-radius:8px;color:#fff;
+      border:2px solid rgba(255,255,255,0.03)
+    }
+    .order-actions{display:flex;gap:10px;margin-top:10px}
+    .payBtn{
+      background:linear-gradient(180deg,#facc15,#e0b400);
+      color:#012;padding:10px 14px;border-radius:8px;font-weight:900;border:none;cursor:pointer
+    }
+    .copyBtn{
+      background:transparent;border:2px dashed rgba(255,255,255,0.08);
+      padding:8px;border-radius:8px;color:#fff;cursor:pointer
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <h2>Pulsedash</h2>
+    <div class="navlink" data-page="shop">🛒 Shop</div>
+    <div class="navlink" data-page="contact">📞 Kontakt</div>
+    <div class="navlink" data-page="faq">❓ FAQ</div>
+  </aside>
+  <div id="cart">🧺 Košík (<span id="cartCount">0</span>)</div>
+  <div class="main">
+    <section id="shop" class="section active">
+      <h1>🎁 Pulsedash Survival Shop</h1>
+      <p class="sub">Kup si ranky a klíče — vše rychle, bezpečně a s podporou.</p>
+      <h2>🏰 Ranky</h2>
+      <div class="product-grid" id="productsRank"></div>
+      <h2>🗝️ Klíče na bedny</h2>
+      <div class="product-grid" id="productsKeys"></div>
+    </section>
+    <section id="contact" class="section">
+      <div class="cart-card">
+        <h2>📞 Kontakt & Podpora</h2>
+        <p>📧 Email: <b>podpora@pulsedash.cz</b><br>💬 Discord: <b>Forsikyt</b><br>💰 Platby: <a href="https://revolut.me/forsikyt" target="_blank">revolut.me/forsikyt</a><br>☎️ <b>608 739 923</b></p>
+      </div>
+    </section>
+    <section id="faq" class="section">
+      <div class="cart-card">
+        <h2>❓ FAQ</h2>
+        <p><b>Jak probíhá platba?</b><br>Po dokončení objednávky klikni na odkaz na Revolut a do poznámky napiš číslo objednávky a své údaje.</p>
+        <p><b>Kdy obdržím svůj rank nebo klíč?</b><br>Obvykle do 24 hodin po potvrzení platby administrátorem.</p>
+        <p><b>Co dělat, když mi nic nepřišlo?</b><br>Kontaktuj nás na <b>podpora@pulsedash.cz</b> nebo napiš na Discord: <b>Forsikyt</b>.</p>
+        <p><b>Jak zjistím své číslo objednávky?</b><br>Zobrazí se ti automaticky při dokončení objednávky a najdeš ho i v poznámce.</p>
+      </div>
+    </section>
+    <section id="cartSection" class="section">
+      <div class="cart-card">
+        <h2>Tvůj košík</h2>
+        <ul id="cartList"></ul>
+        <button class="addBtn" id="continueBtn">Pokračovat k objednávce</button>
+        <div id="orderBox" class="order-box" style="display:none">
+          <h3>⚠️ DŮLEŽITÉ INFORMACE</h3>
+          <p>Vyplň své údaje a zkontroluj poznámku před platbou:</p>
+          <input id="minecraftName" placeholder="Jméno v Minecraftu">
+          <input id="firstName" placeholder="Reálné jméno">
+          <input id="lastName" placeholder="Příjmení">
+          <textarea id="orderNote" rows="3" readonly style="width:100%;margin-top:8px"></textarea>
+          <div class="order-actions">
+            <button class="payBtn" id="payNow">💰 Zaplatit přes Revolut</button>
+            <button class="copyBtn" id="copyNote">📋 Zkopírovat poznámku</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    const ranks=[
+      {title:'Rank Elite',price:199,desc:'Získej přístup k exkluzivním příkazům a kosmetice!'},
+      {title:'Rank VIP',price:299,desc:'Získej přístup k exkluzivním příkazům a kosmetice!'},
+      {title:'Rank MEGA',price:499,desc:'Staň se legendou serveru se speciálními výhodami!'}
+    ];
+    const keys=[
+      {title:'Netherite klíč',price:149,desc:'Odemkni bednu s prémiovými odměnami!'},
+      {title:'Gold klíč',price:99,desc:'Odemkni bednu s prémiovými odměnami!'},
+      {title:'Diamond klíč',price:129,desc:'Odemkni bednu s prémiovými odměnami!'},
+      {title:'Iron klíč',price:79,desc:'Odemkni bednu s prémiovými odměnami!'}
+    ];
+    const cart=[];
+    function renderProducts(){
+      const r=document.getElementById('productsRank');
+      const k=document.getElementById('productsKeys');
+      r.innerHTML='';k.innerHTML='';
+      ranks.forEach(p=>{
+        r.innerHTML+=`
+          <div class='product'>
+            <h3>${p.title}</h3>
+            <div class="desc">${p.desc}</div>
+            <div class='price'>${p.price} Kč</div>
+            <button class='addBtn' onclick='addToCart("${p.title} - ${p.price} Kč")'>Přidat</button>
+          </div>`;
+      });
+      keys.forEach(p=>{
+        k.innerHTML+=`
+          <div class='product'>
+            <h3>${p.title}</h3>
+            <div class="desc">${p.desc}</div>
+            <div class='price'>${p.price} Kč</div>
+            <button class='addBtn' onclick='addToCart("${p.title} - ${p.price} Kč")'>Přidat</button>
+          </div>`;
+      });
+    }
+    function addToCart(t){cart.push(t);updateCart();}
+    function updateCart(){document.getElementById('cartCount').innerText=cart.length;}
+    document.getElementById('cart').onclick=()=>{showSection('cartSection');renderCart();};
+    function renderCart(){
+      const l=document.getElementById('cartList');l.innerHTML='';
+      if(cart.length===0){l.innerHTML='<li>Košík je prázdný.</li>';return;}
+      cart.forEach((c,i)=>{
+        l.innerHTML+=`<li>${c}<button class="removeBtn" onclick='removeItem(${i}, this)'>Remove</button></li>`;
+      });
+    }
+    function removeItem(i,btn){
+      const li = btn.parentElement;
+      li.classList.add('fade-out');
+      setTimeout(()=>{
+        cart.splice(i,1);
+        renderCart();
+        updateCart();
+      },400);
+    }
+    document.querySelectorAll('.navlink').forEach(n=>n.onclick=()=>showSection(n.dataset.page));
+    function showSection(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+    
+    // Funkce pro generování krátkého kódu
+    function generateShortNote(length=10){
+      const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let code='';
+      for(let i=0;i<length;i++){
+        code+=chars.charAt(Math.floor(Math.random()*chars.length));
+      }
+      return code + " | ULOŽTE SI KÓD OBJEDNAVKY!!!";
+    }
+
+    document.getElementById('continueBtn').onclick=()=>{
+      if(cart.length===0){alert('Košík je prázdný! Nelze pokračovat k objednávce.'); return;}
+      const note=generateShortNote(10);
+      document.getElementById('orderNote').value=note;
+      document.getElementById('orderBox').style.display='block';
+    };
+
+    document.getElementById('copyNote').onclick=()=>navigator.clipboard.writeText(document.getElementById('orderNote').value);
+
+    document.getElementById('payNow').onclick=()=>{
+      const mc=document.getElementById('minecraftName').value.trim();
+      const fn=document.getElementById('firstName').value.trim();
+      const ln=document.getElementById('lastName').value.trim();
+      if(!mc||!fn||!ln){alert('Vyplň všechna pole!');return;}
+      window.open('https://revolut.me/forsikyt','_blank');
+      alert('Objednávka odeslána! Děkujeme.');
+      cart.length=0;updateCart();renderCart();
+    };
+
+    renderProducts();
+  </script>
+</body>
+</html>
